@@ -920,15 +920,19 @@ begin
     + 'Active and ' + IfThen(not WIDBCDS.IsEmpty, 'not ') + 'Empty');
   {$IfDef PAS2JS}await{$EndIf}(LogDataRange);
   Log('Notify user if refresh WIDBCDS needed');
+  btnRefreshData.Caption := IfThen(TWebLocalStorage.GetValue(EMAILADDR) <> 'you need to log in', 'Refresh Data', 'Log in');
   btnRefreshData.Show;
-  if TTimeZone.Local.ToUniversalTime(Now) > LastStartDate then
-    TAwait.ExecP<TModalResult> (MessageDlgAsync('There are no current data!'#13'Please make sure that the HTPC'
-      + #13' is connected to Google Drive',mtInformation, [mbOK]))
-  else if TTimeZone.Local.ToUniversalTime(Now) - FirstEndDate > 3 then
-    TAwait.ExecP<TModalResult> (MessageDlgAsync('The current dataset was fetched over 3 days ago'
-      + #13'and there are only about ' + Round(LastStartDate - TTimeZone.Local.ToUniversalTime(Now)).ToString + ' days now available.'
-      + #13#13'To update, please use the Refresh Data button.',mtInformation, [mbOK]))
-  else btnRefreshData.Hide;
+  if btnRefreshData.Caption = 'Refresh Data' then
+  begin
+    if TTimeZone.Local.ToUniversalTime(Now) > LastStartDate then
+      TAwait.ExecP<TModalResult> (MessageDlgAsync('There are no current data!'#13'Please make sure that the HTPC'
+        + #13' is connected to Google Drive',mtInformation, [mbOK]))
+    else if TTimeZone.Local.ToUniversalTime(Now) - FirstEndDate > 3 then
+      TAwait.ExecP<TModalResult> (MessageDlgAsync('The current dataset was fetched over 3 days ago'
+        + #13'and there are only about ' + Round(LastStartDate - TTimeZone.Local.ToUniversalTime(Now)).ToString + ' days now available.'
+        + #13#13'To update, please use the Refresh Data button.',mtInformation, [mbOK]))
+    else btnRefreshData.Hide;
+  end;
   Log('Finished opening WIDBCDS');
 end;
 
@@ -1118,11 +1122,12 @@ begin
     {$IfDef PAS2JS}await{$EndIf}(ByAllClick(Self));
     if not EPG.Visible then EPG.Show;
   end
-  else TAwait.ExecP<TModalResult> (MessageDlgAsync('There are no current data!'
-      + #13#13'To update, use the Refresh Data button.'
-      + #13#13'To watch the Log, first switch to'
-      + #13'View Log and then use Refresh Data.'
-      + #13'(Recommended _only_ in case of severe hang issue)',mtInformation, [mbOK]));
+  else TAwait.ExecP<TModalResult> (MessageDlgAsync('There are no current data!'#13#13
+      + 'To update, use the Refresh Data button.'#13#13
+//      + 'To watch the Log, first switch to'#13
+//      + 'View Log and then use Refresh Data.'$13
+//      + '(Recommended _only_ in case of severe hang issue)'
+      ,mtInformation, [mbOK]));
   pnlListings.BringToFront;
   Log(' ======== RefreshListings finished');
 end;
@@ -1565,7 +1570,8 @@ begin
   begin
     TAwait.ExecP<TModalResult> (MessageDlgAsync('Request successfully updated.'
       + #13#13'This will be scheduled at HTPC''s next wakeup.'
-      + #13#13'Schedule it now by sending a Wake On LAN signal.', mtInformation, [mbOK]));
+      + #13#13'Schedule it now by sending a Wake On LAN signal'
+      + #13'using a WOL app.', mtInformation, [mbOK]));
     TLocalStorage.SetValue(CSV_NEWCAPTURES, data.Text);
   end
   else
