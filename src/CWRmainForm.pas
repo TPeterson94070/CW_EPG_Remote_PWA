@@ -113,6 +113,7 @@ type
   procedure HistoryWDGCellDoubleClickedEvent(Event: TJSCellDoubleClickedEvent);
   function WDGColumn_TDateTimeValueFormatter(Value: TJSValue): TJSValue;
   function HistoryWDGGetRowClass(Params: TJSGetRowClassParams): TJSValue;
+  procedure OptionsClick(Sender: TObject);
   [async] procedure WebRESTClient1Error(Sender: TObject; ARequest:
       TJSXMLHttpRequestRecord; Event: TJSEventRecord; var Handled: Boolean);
   procedure WebRESTClient1RequestResponse(Sender: TObject; ARequest:
@@ -154,6 +155,7 @@ private
   [async] function ShowItemDetails(ItemNo: Integer; CustomTime, Action: string):
       Boolean;
   [async] procedure ShowHistoryWDGDetails(ItemNo: Integer);
+    procedure SetMainMenuCaption;
 public
   { Public declarations }
 end;
@@ -273,13 +275,18 @@ begin
   Log('Running version:  ' + AppVersion);
   Log('App is ' + IfThen(not Application.IsOnline, 'NOT ') + 'online');
   WebRESTClient1.ReadTokens; // retrieve previous access token
-  if TWebLocalStorage.GetValue(EMAILADDR) = '' then TWebLocalStorage.SetValue(EMAILADDR,'you need to log in');
-  WebMainMenu1.Appearance.HamburgerMenu.Caption := '['+TWebLocalStorage.GetValue(EMAILADDR)+']';
+  SetMainMenuCaption;
   Font.Height := -17;
   EPG.Hide;
   {$IfDef PAS2JS}await{$EndIf}(SetupWIDBCDS);
   {$IfDef PAS2JS}await{$EndIf}(RefreshListings);
   Log('========== FormCreate is finished');
+end;
+
+procedure TCWRmainFrm.SetMainMenuCaption;
+begin
+  WebMainMenu1.Appearance.HamburgerMenu.Caption := '[' + IfThen(TWebLocalStorage.GetValue(EMAILADDR).Contains('@'),
+    TWebLocalStorage.GetValue(EMAILADDR), 'You need to log in') + ']';
 end;
 
 procedure TCWRmainFrm.WebTimer1Timer(Sender: TObject);
@@ -339,14 +346,13 @@ end;
 procedure TCWRmainFrm.ChangeTargetHTPC(Sender: TObject);
 begin
   Log('Server reset requested');
-  if TAwait.ExecP<TModalResult> (MessageDlgAsync('Current HTPC account: '
-    + TWebLocalStorage.GetValue(EMAILADDR)
-    + #13#13'Do you want to change it?',
-    mtConfirmation, [mbYes,mbNo])) = mrYes then
-  begin
-    ResetPrompt := 'select_account';
-    {$IfDef PAS2JS}await{$EndIf}(RefreshData(Sender));
-  end;
+  if (TWebLocalStorage.GetValue(EMAILADDR).Contains('@')) and
+     (TAwait.ExecP<TModalResult> (MessageDlgAsync('Current HTPC account: '
+      + TWebLocalStorage.GetValue(EMAILADDR)
+      + #13#13'Do you want to change it?',
+      mtConfirmation, [mbYes,mbNo])) <> mrYes) then exit;
+  ResetPrompt := 'select_account';
+  {$IfDef PAS2JS}await{$EndIf}(RefreshData(Sender));
 end;
 
 procedure TCWRmainFrm.btnRefreshDataClick(Sender: TObject);
@@ -537,7 +543,7 @@ var
       jso := TJSONObject(jso.GetValue('user'));
       TWebLocalStorage.SetValue(EMAILADDR, string(jso.GetJSONValue('emailAddress')));
 //      console.log('jso:',jso);
-      WebMainMenu1.Appearance.HamburgerMenu.Caption := '['+TWebLocalStorage.GetValue(EMAILADDR)+']';
+      SetMainMenuCaption;
       q :='name = ''' + TableFile + ''' and trashed = false';
       rq := TAwait.ExecP<TJSXMLHttpRequest> (WEBRESTClient1.HttpRequest('GET',
         'https://www.googleapis.com/drive/v3/files?q='+WEBRestClient1.URLEncode(q)));
@@ -920,7 +926,7 @@ begin
     + 'Active and ' + IfThen(not WIDBCDS.IsEmpty, 'not ') + 'Empty');
   {$IfDef PAS2JS}await{$EndIf}(LogDataRange);
   Log('Notify user if refresh WIDBCDS needed');
-  btnRefreshData.Caption := IfThen(TWebLocalStorage.GetValue(EMAILADDR) <> 'you need to log in', 'Refresh Data', 'Log in');
+  btnRefreshData.Caption := IfThen(TWebLocalStorage.GetValue(EMAILADDR).Contains('@'), 'Refresh Data', 'Log in');
   btnRefreshData.Show;
   if btnRefreshData.Caption = 'Refresh Data' then
   begin
@@ -1122,7 +1128,8 @@ begin
     {$IfDef PAS2JS}await{$EndIf}(ByAllClick(Self));
     if not EPG.Visible then EPG.Show;
   end
-  else TAwait.ExecP<TModalResult> (MessageDlgAsync('There are no current data!'#13#13
+  else if btnRefreshData.Caption = 'Refresh Data' then
+    TAwait.ExecP<TModalResult> (MessageDlgAsync('There are no current data!'#13#13
       + 'To update, use the Refresh Data button.'#13#13
 //      + 'To watch the Log, first switch to'#13
 //      + 'View Log and then use Refresh Data.'$13
@@ -1638,6 +1645,11 @@ begin
   if pnlFilterSelection.Visible then pnlFilterSelection.Hide;
   ShowItemDetails(EPG.GetCell(4,toInteger(Event.RowIndex)).ToInteger, '', 'Add Capture');
   Log('========== EPGCellDoubleClickedEvent() finished');
+end;
+
+procedure TCWRmainFrm.OptionsClick(Sender: TObject);
+begin
+//  Options.Items[Options.IndexOf(RefreshEPG)].{Caption}Visible := {IfThen(}TLocalStorage.GetValue(EMAILADDR).Contains('@'){, 'xRefresh Data', 'Log in')};
 end;
 
 (*
