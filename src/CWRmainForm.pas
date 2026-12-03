@@ -114,7 +114,6 @@ type
   procedure HistoryWDGCellDoubleClickedEvent(Event: TJSCellDoubleClickedEvent);
   function WDGColumn_TDateTimeValueFormatter(Value: TJSValue): TJSValue;
   function HistoryWDGGetRowClass(Params: TJSGetRowClassParams): TJSValue;
-  procedure pnlMenuEnter(Sender: TObject);
   [async] procedure WebRESTClient1Error(Sender: TObject; ARequest:
       TJSXMLHttpRequestRecord; Event: TJSEventRecord; var Handled: Boolean);
   procedure WebRESTClient1RequestResponse(Sender: TObject; ARequest:
@@ -285,9 +284,15 @@ begin
 end;
 
 procedure TCWRmainFrm.SetMainMenuCaption;
+var HaveEmail: Boolean;
 begin
-  WebMainMenu1.Appearance.HamburgerMenu.Caption := '[' + IfThen(TWebLocalStorage.GetValue(EMAILADDR).Contains('@'),
+  HaveEmail := TWebLocalStorage.GetValue(EMAILADDR).Contains('@');
+  WebMainMenu1.BeginUpdate;
+  WebMainMenu1.Appearance.HamburgerMenu.Caption := '[' + IfThen(HaveEmail,
     TWebLocalStorage.GetValue(EMAILADDR), 'You need to log in') + ']';
+  RefreshEPG.Visible := HaveEmail;
+  ChangeHTPC1.Visible := HaveEmail;
+  WebMainMenu1.EndUpdate;
 end;
 
 procedure TCWRmainFrm.WebTimer1Timer(Sender: TObject);
@@ -1646,14 +1651,6 @@ begin
   if pnlFilterSelection.Visible then pnlFilterSelection.Hide;
   ShowItemDetails(EPG.GetCell(4,toInteger(Event.RowIndex)).ToInteger, '', 'Add Capture');
   Log('========== EPGCellDoubleClickedEvent() finished');
-end;
-
-procedure TCWRmainFrm.pnlMenuEnter(Sender: TObject);
-begin
-  WebMainMenu1.BeginUpdate;
-  RefreshEPG.Visible := TLocalStorage.GetValue(EMAILADDR).Contains('@');
-  ChangeHTPC1.Visible := RefreshEPG.Visible;
-  WebMainMenu1.EndUpdate;
 end;
 
 (*

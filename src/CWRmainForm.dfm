@@ -35,7 +35,6 @@ object CWRmainFrm: TCWRmainFrm
     ParentFont = False
     ShowCaption = False
     TabOrder = 5
-    OnEnter = pnlMenuEnter
   end
   object pnlLog: TWebPanel
     Left = 0
