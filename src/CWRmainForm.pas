@@ -14,7 +14,8 @@ uses
   System.StrUtils, WEBLib.DBCtrls, WEBLib.FlexControls, WEBLib.WebCtrls,
   WEBLib.REST, Types, WEBLib.Storage, WEBLib.CDS, WEBLib.Auth, WEBLib.JSON,
   WEBLib.WebTools, WEBLib.Google, WEBLib.DataGrid.Common, libDataGrid, WEBLib.DB.DataGrid, WEBLib.DataGrid,
-  WEBLib.Buttons, WEBLib.EditAutocomplete, WEBLib.DataGrid.Options, jsdelphisystem;
+  WEBLib.Buttons, WEBLib.EditAutocomplete, WEBLib.DataGrid.Options,
+  jsdelphisystem, Vcl.Graphics;
 
 type
   TGridDrawState = set of (gdSelected, gdFocused, gdFixed, gdRowSelected, gdHotTrack, gdPressed);
@@ -113,7 +114,7 @@ type
   procedure HistoryWDGCellDoubleClickedEvent(Event: TJSCellDoubleClickedEvent);
   function WDGColumn_TDateTimeValueFormatter(Value: TJSValue): TJSValue;
   function HistoryWDGGetRowClass(Params: TJSGetRowClassParams): TJSValue;
-  procedure OptionsClick(Sender: TObject);
+  procedure pnlMenuEnter(Sender: TObject);
   [async] procedure WebRESTClient1Error(Sender: TObject; ARequest:
       TJSXMLHttpRequestRecord; Event: TJSEventRecord; var Handled: Boolean);
   procedure WebRESTClient1RequestResponse(Sender: TObject; ARequest:
@@ -1647,9 +1648,12 @@ begin
   Log('========== EPGCellDoubleClickedEvent() finished');
 end;
 
-procedure TCWRmainFrm.OptionsClick(Sender: TObject);
+procedure TCWRmainFrm.pnlMenuEnter(Sender: TObject);
 begin
-//  Options.Items[Options.IndexOf(RefreshEPG)].{Caption}Visible := {IfThen(}TLocalStorage.GetValue(EMAILADDR).Contains('@'){, 'xRefresh Data', 'Log in')};
+  WebMainMenu1.BeginUpdate;
+  RefreshEPG.Visible := TLocalStorage.GetValue(EMAILADDR).Contains('@');
+  ChangeHTPC1.Visible := RefreshEPG.Visible;
+  WebMainMenu1.EndUpdate;
 end;
 
 (*
