@@ -83,146 +83,6 @@ object CWRmainFrm: TCWRmainFrm
       WidthPercent = 100.000000000000000000
     end
   end
-  object pnlWaitPls: TWebPanel
-    Left = 0
-    Top = 50
-    Width = 428
-    Height = 727
-    ElementClassName = 'container-fluid'
-    HeightStyle = ssPercent
-    WidthStyle = ssPercent
-    Align = alClient
-    Caption = 'pnlWaitPls'
-    ChildOrder = 10
-    ElementBodyClassName = 'card-body'
-    ElementFont = efCSS
-    Font.Charset = ANSI_CHARSET
-    Font.Color = clBlack
-    Font.Height = -19
-    Font.Name = 'Arial'
-    Font.Style = []
-    ParentFont = False
-    ShowCaption = False
-    TabOrder = 3
-    object WebGridPanel1: TWebGridPanel
-      Left = 0
-      Top = 0
-      Width = 428
-      Height = 727
-      WidthStyle = ssPercent
-      Align = alClient
-      ColumnCollection = <
-        item
-          Value = 100
-        end>
-      ControlCollection = <
-        item
-          Column = 0
-          Row = 0
-          Control = WebButton1
-        end
-        item
-          Column = 0
-          Row = 1
-          Control = WebLabel1
-        end
-        item
-          Column = 0
-          Row = 2
-          Control = WebLabel2
-        end>
-      Color = clYellow
-      GridLineColor = clBlack
-      RowCollection = <
-        item
-          Value = 25
-        end
-        item
-          Value = 25
-        end
-        item
-          Value = 25
-        end
-        item
-          Value = 25
-        end>
-      object WebLabel2: TWebLabel
-        Left = 2
-        Top = 366
-        Width = 424
-        Height = 178
-        Align = alClient
-        Alignment = taCenter
-        Caption = 'Please Wait...'
-        ChildOrder = -1
-        Color = clYellow
-        ElementLabelClassName = 'h1'
-        ElementFont = efCSS
-        ElementPosition = epRelative
-        Font.Charset = ANSI_CHARSET
-        Font.Color = clBlack
-        Font.Height = -19
-        Font.Name = 'Arial'
-        Font.Style = []
-        HeightStyle = ssPercent
-        HeightPercent = 100.000000000000000000
-        ParentFont = False
-        Transparent = False
-        WidthStyle = ssPercent
-        WidthPercent = 100.000000000000000000
-      end
-      object WebLabel1: TWebLabel
-        Left = 2
-        Top = 184
-        Width = 424
-        Height = 178
-        Align = alClient
-        Alignment = taCenter
-        Caption = 'Preparing EPG Listings.'
-        ChildOrder = -1
-        Color = clYellow
-        ElementLabelClassName = 'h1'
-        ElementFont = efCSS
-        ElementPosition = epRelative
-        Font.Charset = ANSI_CHARSET
-        Font.Color = clBlack
-        Font.Height = -19
-        Font.Name = 'Arial'
-        Font.Style = []
-        HeightStyle = ssPercent
-        HeightPercent = 100.000000000000000000
-        HTMLType = tH1
-        ParentFont = False
-        Transparent = False
-        WidthStyle = ssPercent
-        WidthPercent = 100.000000000000000000
-      end
-      object WebButton1: TWebButton
-        Left = 2
-        Top = 2
-        Width = 424
-        Height = 178
-        Align = alClient
-        Caption = '<i class="fa-solid fa-spinner fa-spin"></>'
-        Color = clYellow
-        ChildOrder = -1
-        ElementClassName = 'btn btn-lg'
-        ElementFont = efCSS
-        ElementPosition = epRelative
-        Font.Charset = ANSI_CHARSET
-        Font.Color = clBlack
-        Font.Height = -19
-        Font.Name = 'Arial'
-        Font.Style = []
-        HeightStyle = ssPercent
-        HeightPercent = 100.000000000000000000
-        ParentFont = False
-        Role = 'button'
-        WidthStyle = ssPercent
-        WidthPercent = 100.000000000000000000
-      end
-    end
-  end
   object pnlHistory: TWebPanel
     Left = 0
     Top = 50
@@ -807,6 +667,146 @@ object CWRmainFrm: TCWRmainFrm
       ParentFont = False
       WidthPercent = 100.000000000000000000
       OnClick = btnSchdRefrshClick
+    end
+  end
+  object pnlWaitPls: TWebPanel
+    Left = 0
+    Top = 50
+    Width = 428
+    Height = 727
+    ElementClassName = 'container-fluid'
+    HeightStyle = ssPercent
+    WidthStyle = ssPercent
+    Align = alClient
+    Caption = 'pnlWaitPls'
+    ChildOrder = 10
+    ElementBodyClassName = 'card-body'
+    ElementFont = efCSS
+    Font.Charset = ANSI_CHARSET
+    Font.Color = clBlack
+    Font.Height = -19
+    Font.Name = 'Arial'
+    Font.Style = []
+    ParentFont = False
+    ShowCaption = False
+    TabOrder = 3
+    object WebGridPanel1: TWebGridPanel
+      Left = 0
+      Top = 0
+      Width = 428
+      Height = 727
+      WidthStyle = ssPercent
+      Align = alClient
+      ColumnCollection = <
+        item
+          Value = 100
+        end>
+      ControlCollection = <
+        item
+          Column = 0
+          Row = 0
+          Control = WebButton1
+        end
+        item
+          Column = 0
+          Row = 1
+          Control = WebLabel1
+        end
+        item
+          Column = 0
+          Row = 2
+          Control = WebLabel2
+        end>
+      Color = clYellow
+      GridLineColor = clBlack
+      RowCollection = <
+        item
+          Value = 25
+        end
+        item
+          Value = 25
+        end
+        item
+          Value = 25
+        end
+        item
+          Value = 25
+        end>
+      object WebLabel2: TWebLabel
+        Left = 2
+        Top = 366
+        Width = 424
+        Height = 178
+        Align = alClient
+        Alignment = taCenter
+        Caption = 'Please Wait...'
+        ChildOrder = -1
+        Color = clYellow
+        ElementLabelClassName = 'h1'
+        ElementFont = efCSS
+        ElementPosition = epRelative
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clBlack
+        Font.Height = -19
+        Font.Name = 'Arial'
+        Font.Style = []
+        HeightStyle = ssPercent
+        HeightPercent = 100.000000000000000000
+        ParentFont = False
+        Transparent = False
+        WidthStyle = ssPercent
+        WidthPercent = 100.000000000000000000
+      end
+      object WebLabel1: TWebLabel
+        Left = 2
+        Top = 184
+        Width = 424
+        Height = 178
+        Align = alClient
+        Alignment = taCenter
+        Caption = 'Preparing EPG Listings.'
+        ChildOrder = -1
+        Color = clYellow
+        ElementLabelClassName = 'h1'
+        ElementFont = efCSS
+        ElementPosition = epRelative
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clBlack
+        Font.Height = -19
+        Font.Name = 'Arial'
+        Font.Style = []
+        HeightStyle = ssPercent
+        HeightPercent = 100.000000000000000000
+        HTMLType = tH1
+        ParentFont = False
+        Transparent = False
+        WidthStyle = ssPercent
+        WidthPercent = 100.000000000000000000
+      end
+      object WebButton1: TWebButton
+        Left = 2
+        Top = 2
+        Width = 424
+        Height = 178
+        Align = alClient
+        Caption = '<i class="fa-solid fa-spinner fa-spin"></>'
+        Color = clYellow
+        ChildOrder = -1
+        ElementClassName = 'btn btn-lg'
+        ElementFont = efCSS
+        ElementPosition = epRelative
+        Font.Charset = ANSI_CHARSET
+        Font.Color = clBlack
+        Font.Height = -19
+        Font.Name = 'Arial'
+        Font.Style = []
+        HeightStyle = ssPercent
+        HeightPercent = 100.000000000000000000
+        ParentFont = False
+        Role = 'button'
+        WidthStyle = ssPercent
+        WidthPercent = 100.000000000000000000
+      end
     end
   end
   object WebMainMenu1: TWebMainMenu

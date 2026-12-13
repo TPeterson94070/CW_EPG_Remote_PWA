@@ -20,36 +20,36 @@ uses
 type
   TGridDrawState = set of (gdSelected, gdFocused, gdFixed, gdRowSelected, gdHotTrack, gdPressed);
   TCWRmainFrm = class(TWebForm)
-  WebMemo2: TWebMemo;
-  CapturesWSG: TWebStringGrid;
-  pnlCaptures: TWebPanel;
-  pnlHistory: TWebPanel;
-  pnlLog: TWebPanel;
-  pnlWaitPls: TWebPanel;
-  WebRESTClient1: TWebRESTClient;
-  pnlListings: TWebPanel;
-  NewCapturesWSG: TWebStringGrid;
-  pnlMenu: TWebPanel;        // Container for MainMenu
-  WebMainMenu1: TWebMainMenu;
-  Scheduled: TMenuItem;
-  History: TMenuItem;
-  Options: TMenuItem;
-  RefreshEPG: TMenuItem;
-  ChangeHTPC1: TMenuItem;
-  ViewLog1: TMenuItem;
-  Settings1: TMenuItem;
-  EPG : TWebDBDataGrid;
-  WebDataSource1: TWebDataSource;
-  WebButton1: TWebButton;
-  WebGridPanel1: TWebGridPanel;
-  WebLabel1: TWebLabel;
-  WebLabel2: TWebLabel;
-  wcbGenres: TWebComboBox;
-  lblEmptyEPG: TWebLabel;
-  ByAll: TMenuItem;
-  ByChannel: TMenuItem;
-  ByGenre: TMenuItem;
-  wcbChannels: TWebComboBox;
+    WebMemo2: TWebMemo;
+    CapturesWSG: TWebStringGrid;
+    pnlCaptures: TWebPanel;
+    pnlHistory: TWebPanel;
+    pnlLog: TWebPanel;
+    pnlWaitPls: TWebPanel;
+    WebRESTClient1: TWebRESTClient;
+    pnlListings: TWebPanel;
+    NewCapturesWSG: TWebStringGrid;
+    pnlMenu: TWebPanel; // Container for MainMenu
+    WebMainMenu1: TWebMainMenu;
+    Scheduled: TMenuItem;
+    History: TMenuItem;
+    Options: TMenuItem;
+    RefreshEPG: TMenuItem;
+    ChangeHTPC1: TMenuItem;
+    ViewLog1: TMenuItem;
+    Settings1: TMenuItem;
+    EPG: TWebDBDataGrid;
+    WebDataSource1: TWebDataSource;
+    WebButton1: TWebButton;
+    WebGridPanel1: TWebGridPanel;
+    WebLabel1: TWebLabel;
+    WebLabel2: TWebLabel;
+    wcbGenres: TWebComboBox;
+    lblEmptyEPG: TWebLabel;
+    ByAll: TMenuItem;
+    ByChannel: TMenuItem;
+    ByGenre: TMenuItem;
+    wcbChannels: TWebComboBox;
     WebHTMLDiv1: TWebHTMLDiv;
     WebHTMLDiv2: TWebHTMLDiv;
     WebHTMLDiv3: TWebHTMLDiv;
@@ -64,102 +64,101 @@ type
     WebTimer1: TWebTimer;
     HistoryWDG: TWebDataGrid;
     BufferWDG: TWebDataGrid;
-  procedure SetCapturesFormats;
-  procedure EPGGetCellClass(Sender: TObject; ACol, ARow: Integer;  // Lead with non-async proc to avoid mess-up on new comp add
-    AField: TField; AValue: string; var AClassName: string);
-  [async] procedure SaveNewCapturesFile(id: string);
-  [async] procedure LoadWIDBCDS;
-  [async] procedure RefreshData(Sender: TObject);
-  [async] procedure WebFormCreate(Sender: TObject);
-  [async] procedure CapturesShow;
-  procedure AllCapsGridGetCellData(Sender: TObject; ACol, ARow: Integer;
-    AField: TField; var AValue: string);
-  [async] procedure HistoryClick(Sender: TObject);
-  [async]
-  procedure UpdateHistory(Sender: TObject);
-  [async]
-  procedure ChangeTargetHTPC(Sender: TObject);
-  [async] procedure ScheduledClick(Sender: TObject);
-  [async] procedure ViewLog1Click(Sender: TObject);
-  [async] procedure Settings1Click(Sender: TObject);
-  [async] procedure ByGenreClick(Sender: TObject);
-  [async] procedure wcbGenresChange(Sender: TObject);
-  [async] procedure HandleClick(MenuItem: TMenuItem; cbItems: TWebComboBox; ItemName:
+    procedure SetCapturesFormats;
+    procedure EPGGetCellClass(Sender: TObject; ACol, ARow: Integer; // Lead with non-async proc to avoid mess-up on new comp add
+      AField: TField; AValue: string; var AClassName: string);
+    [async] procedure SaveNewCapturesFile(id: string);
+    [async] procedure LoadWIDBCDS;
+    [async] procedure RefreshData(Sender: TObject);
+    [async] procedure WebFormCreate(Sender: TObject);
+    [async] procedure CapturesShow;
+    procedure AllCapsGridGetCellData(Sender: TObject; ACol, ARow: Integer;
+      AField: TField; var AValue: string);
+    [async] procedure HistoryClick(Sender: TObject);
+    [async]
+    procedure UpdateHistory(Sender: TObject);
+    [async]
+    procedure ChangeTargetHTPC(Sender: TObject);
+    [async] procedure ScheduledClick(Sender: TObject);
+    [async] procedure ViewLog1Click(Sender: TObject);
+    [async] procedure Settings1Click(Sender: TObject);
+    [async] procedure ByGenreClick(Sender: TObject);
+    [async] procedure wcbGenresChange(Sender: TObject);
+    [async] procedure HandleClick(MenuItem: TMenuItem; cbItems: TWebComboBox; ItemName:
       string);
-  [async] procedure byTypeClick(Sender: TObject);
-  [async] procedure ByAllClick(Sender: TObject);
-  [async] procedure ByChannelClick(Sender: TObject);
-  [async] procedure wcbChannelsChange(Sender: TObject);
-  [async] procedure NewCapturesWSGClickCell(Sender: TObject; ACol, ARow: Integer);
-  [async] procedure WIDBCDSIDBError(DataSet: TDataSet; opCode: TIndexedDbOpCode;
+    [async] procedure byTypeClick(Sender: TObject);
+    [async] procedure ByAllClick(Sender: TObject);
+    [async] procedure ByChannelClick(Sender: TObject);
+    [async] procedure wcbChannelsChange(Sender: TObject);
+    [async] procedure NewCapturesWSGClickCell(Sender: TObject; ACol, ARow: Integer);
+    [async] procedure WIDBCDSIDBError(DataSet: TDataSet; opCode: TIndexedDbOpCode;
       errorName, errorMsg: string);
     procedure NewCapturesWSGGetCellData(Sender: TObject; ACol, ARow: Integer;
       AField: TField; var AValue: string);
     procedure wcbGenresFocusOut(Sender: TObject);
     procedure wcbChannelsFocusOut(Sender: TObject);
-  [async] procedure btnSchdRefrshClick(Sender: TObject);
-  [async] procedure btnRefreshDataClick(Sender: TObject);
+    [async] procedure btnSchdRefrshClick(Sender: TObject);
+    [async] procedure btnRefreshDataClick(Sender: TObject);
     procedure wcbTypesChange(Sender: TObject);
     procedure wcbTypesFocusOut(Sender: TObject);
     procedure WebTimer1Timer(Sender: TObject);
     procedure CapturesWSGGetCellData(Sender: TObject; ACol, ARow: Integer;
       AField: TField; var AValue: string);
     [async] procedure CapturesWSGClickCell(Sender: TObject; ACol, ARow: Integer);
-  procedure EPGCellClickedEvent(Event: TJSCellClickedEvent);
-  procedure EPGCellDoubleClickedEvent(Event: TJSCellDoubleClickedEvent);
-  function EPGGetRowClass(Params: TJSGetRowClassParams): TJSValue;
+    procedure EPGCellClickedEvent(Event: TJSCellClickedEvent);
+    procedure EPGCellDoubleClickedEvent(Event: TJSCellDoubleClickedEvent);
+    function EPGGetRowClass(Params: TJSGetRowClassParams): TJSValue;
     procedure SwipeDownRefresh(Enabled: Boolean);
-  function EPGColumn_PSIPGetCellStyle(Params: TJSCellClassParams): TJSValue;
-  procedure HistoryWDGCellClickedEvent(Event: TJSCellClickedEvent);
-  procedure HistoryWDGCellDoubleClickedEvent(Event: TJSCellDoubleClickedEvent);
-  function WDGColumn_TDateTimeValueFormatter(Value: TJSValue): TJSValue;
-  function HistoryWDGGetRowClass(Params: TJSGetRowClassParams): TJSValue;
-  [async] procedure WebRESTClient1Error(Sender: TObject; ARequest:
+    function EPGColumn_PSIPGetCellStyle(Params: TJSCellClassParams): TJSValue;
+    procedure HistoryWDGCellClickedEvent(Event: TJSCellClickedEvent);
+    procedure HistoryWDGCellDoubleClickedEvent(Event: TJSCellDoubleClickedEvent);
+    function WDGColumn_TDateTimeValueFormatter(Value: TJSValue): TJSValue;
+    function HistoryWDGGetRowClass(Params: TJSGetRowClassParams): TJSValue;
+    [async] procedure WebRESTClient1Error(Sender: TObject; ARequest:
       TJSXMLHttpRequestRecord; Event: TJSEventRecord; var Handled: Boolean);
-  procedure WebRESTClient1RequestResponse(Sender: TObject; ARequest:
+    procedure WebRESTClient1RequestResponse(Sender: TObject; ARequest:
       TJSXMLHttpRequestRecord; AResponse: string);
-  procedure WIDBCDSAfterClose(DataSet: TDataSet);
-  procedure WIDBCDSBeforeClose(DataSet: TDataSet);
-private
-  { Private declarations }
-  [async] procedure LogDataRange;
-  [async] procedure LoadSG(var SG: TWebStringGrid; LSName: string);
-  [async] procedure SetPage(PageNum: Integer);
-  [async]
-  procedure FetchCapReservations;
-  [async]
-  procedure FetchNewCapRequests;
-  [async] procedure FillWSG(var WSG: TWebStringGrid; rs: string);
-  procedure FillBufferWDG;
-  procedure FillHistoryWDG(var WDG: TWebDataGrid; rs: string);
-  [async]
-  procedure RefreshCSV(TableFile, Title: string; var id: string);
-  [async]
-  procedure FetchHistory;
-  [async]
-  procedure ReFreshListings;
-  [async]
-  procedure HistoryShow;
-  [async]
-  procedure UpdateNewCaptures(RecordStart, RecordEnd: TDateTime);
-  [async]
-  function GetGoogleDriveFile(TableFile: string; var id: string): string;
-  [async]
-  procedure CreateGoogleFile(FName: string; var id: string);
-  [async] procedure SetupWIDBCDS;
-  [async] procedure SetupEpg;
-  [async] procedure PopupFilterList(cb: TWebComboBox; fn: string);
-  [async] procedure SetFilters;
-  [async] procedure ShowPlsWait(PlsWaitCap: string);
-  [async] procedure SetupFilterLists;
-  [async] function ShowItemDetails(ItemNo: Integer; CustomTime, Action: string):
-      Boolean;
-  [async] procedure ShowHistoryWDGDetails(ItemNo: Integer);
+    procedure WIDBCDSAfterClose(DataSet: TDataSet);
+    procedure WIDBCDSBeforeClose(DataSet: TDataSet);
+  private
+    { Private declarations }
+    [async] procedure LogDataRange;
+    [async] procedure LoadSG(var SG: TWebStringGrid; LSName: string);
+    [async] procedure SetPage(PageNum: Integer);
+    [async]
+    procedure FetchCapReservations;
+    [async]
+    procedure FetchNewCapRequests;
+    [async] procedure FillWSG(var WSG: TWebStringGrid; rs: string);
+    procedure FillBufferWDG;
+    procedure FillHistoryWDG(var WDG: TWebDataGrid; rs: string);
+    [async]
+    procedure RefreshCSV(TableFile, Title: string; var id: string);
+    [async]
+    procedure FetchHistory;
+    [async]
+    procedure ReFreshListings;
+    [async]
+    procedure HistoryShow;
+    [async]
+    procedure UpdateNewCaptures(RecordStart, RecordEnd: TDateTime);
+    [async]
+    function GetGoogleDriveFile(TableFile: string; var id: string): string;
+    [async]
+    procedure CreateGoogleFile(FName: string; var id: string);
+    [async] procedure SetupWIDBCDS;
+    [async] procedure SetupEpg;
+    [async] procedure PopupFilterList(cb: TWebComboBox; fn: string);
+    [async] procedure SetFilters;
+    [async] procedure ShowPlsWait(PlsWaitCap: string; PleaseWait: Boolean = True);
+    [async] procedure SetupFilterLists;
+    [async] function ShowItemDetails(ItemNo: Integer; CustomTime, Action: string):
+    Boolean;
+    [async] procedure ShowHistoryWDGDetails(ItemNo: Integer);
     procedure SetMainMenuCaption;
-public
-  { Public declarations }
-end;
-type
+  public
+    { Public declarations }
+  end;
   TDataGridBaseHelper = class helper for TDataGridBase
   public
     procedure SetCell(ACol, ARow: Integer; const AValue: string);
@@ -287,6 +286,9 @@ procedure TCWRmainFrm.SetMainMenuCaption;
 var HaveEmail: Boolean;
 begin
   HaveEmail := TWebLocalStorage.GetValue(EMAILADDR).Contains('@');
+  if not HaveEmail then
+//  {$IFDef PAS2JS} await {$ENDIF}
+  (ShowPlsWait('Please Log In', False));
   WebMainMenu1.BeginUpdate;
   WebMainMenu1.Appearance.HamburgerMenu.Caption := '[' + IfThen(HaveEmail,
     TWebLocalStorage.GetValue(EMAILADDR), 'You need to log in') + ']';
@@ -524,7 +526,7 @@ var
     if (WebRESTClient1.AccessToken = '') or (ResetPrompt <> 'none') then
     begin
       Log('Performing OAuth');
-      {$IFDef PAS2JS} await {$ENDIF}(ShowPlsWait('Select Login Credentials'));
+      {$IFDef PAS2JS} await {$ENDIF}(ShowPlsWait('Select Login Credentials', False));
       try
 //        TAwait.ExecP<TModalResult> (MessageDlgAsync('Set to call authenticate', mtInformation, [mbOK]));
         TAwait.ExecP<TJSPromiseResolver> (WebRESTClient1.Authenticate);
@@ -1108,12 +1110,14 @@ begin
   Log('====== SetFilters finished');
 end;
 
-procedure TCWRmainFrm.ShowPlsWait(PlsWaitCap: string);
+procedure TCWRmainFrm.ShowPlsWait(PlsWaitCap: string; PleaseWait: Boolean =
+    True);
 
 begin
   if VisiblePageNum <> 3 then  // Show overlay
   begin
     WebLabel1.Caption := PlsWaitCap;
+    WebLabel2.Visible := PleaseWait;
     pnlWaitPls.BringToFront;
     pnlWaitPls.Show;
 //    {$IFDEF PAS2JS} asm await sleep(100) end; {$ENDIF}
