@@ -852,8 +852,6 @@ begin
   RecordEnd := StrToDateTimeDef(NewCapturesWSG.Cells[2,ARow],Now);
   CustomTime := NewCapturesWSG.Cells[1,ARow] + '--' + NewCapturesWSG.Cells[2,ARow];
   if {$IfDef PAS2JS}await{$EndIf}(CapturesWSGDisplay(NewCapturesWSG, CustomTime, 'Delete Item', RecordStart, ARow, 3)) then
-//  if TAwait.ExecP<TModalResult> (MessageDlgAsync('Remove selected program?'
-//    ,mtConfirmation, [mbYes,mbNo])) = mrYes then
   begin
     // Find & delete matching row in Local Storage
     PSIP := NewCapturesWSG.Cells[0,ARow];
@@ -1110,9 +1108,7 @@ begin
   Log('====== SetFilters finished');
 end;
 
-procedure TCWRmainFrm.ShowPlsWait(PlsWaitCap: string; PleaseWait: Boolean =
-    True);
-
+procedure TCWRmainFrm.ShowPlsWait(PlsWaitCap: string; PleaseWait: Boolean = True);
 begin
   if VisiblePageNum <> 3 then  // Show overlay
   begin
@@ -1141,9 +1137,6 @@ begin
   else if btnRefreshData.Caption = 'Refresh Data' then
     TAwait.ExecP<TModalResult> (MessageDlgAsync('There are no current data!'#13#13
       + 'To update, use the Refresh Data button.'#13#13
-//      + 'To watch the Log, first switch to'#13
-//      + 'View Log and then use Refresh Data.'$13
-//      + '(Recommended _only_ in case of severe hang issue)'
       ,mtInformation, [mbOK]));
   pnlListings.BringToFront;
   Log(' ======== RefreshListings finished');
@@ -1571,9 +1564,12 @@ begin
   Log(' ====== UpdateNewCaptures finished =========');
 end;
 
+var SuppressFlag: Boolean;
+
 procedure TCWRmainFrm.SaveNewCapturesFile(id: string);
 var data: TStrings;
   res: TJSXMLHttpRequest;
+  FileEnumDes: string;
 begin
   // Update the file
   data := TStringList.Create;
@@ -1585,10 +1581,19 @@ begin
   console.log(res);
   if res.Status = 200 then
   begin
-    TAwait.ExecP<TModalResult> (MessageDlgAsync('Request successfully updated.'
-      + #13#13'This will be scheduled at HTPC''s next wakeup.'
-      + #13#13'Schedule it now by sending a Wake On LAN signal'
-      + #13'using a WOL app.', mtInformation, [mbOK]));
+    case NewCapturesWSG.RowCount of
+    1: FileEnumDes := '';
+    2: FileEnumDes := 'This program';
+    else FileEnumDes := 'These ' + (NewCapturesWSG.RowCount-1).ToString + ' programs';
+    end;
+    if (FileEnumDes > '') and not SuppressFlag then
+      SuppressFlag := TAwait.ExecP<TModalResult> (MessageDlgAsync('Request successfully updated.'
+        + #13#13 + FileEnumDes + ' will be scheduled at today''s'
+        + #13'CW_EPG AutoRun or within 30 minutes thereafter.'
+        + #13#13'Otherwise, sending the HTPC a Wake On LAN signal'
+        + #13'(e.g., using a WOL app) can schedule it immediately.'
+        + #13#13'(Choose "Ignore" to suppress further display of this notice)'
+        , mtInformation, [mbOK, mbIgnore])) = mrIgnore;
     TLocalStorage.SetValue(CSV_NEWCAPTURES, data.Text);
   end
   else
@@ -1685,8 +1690,8 @@ end;
 procedure TCWRmainFrm.WebRESTClient1RequestResponse(Sender: TObject; ARequest:
     TJSXMLHttpRequestRecord; AResponse: string);
 begin
-  {TAwait.ExecP<TModalResult> (MessageDlgAsync}Log('Caught RESTClient response: ' + AResponse
-    + #13'Request: ' + ARequest.req.toString{, mtInformation, [mbOK])});
+  Log('Caught RESTClient response: ' + AResponse
+    + #13'Request: ' + ARequest.req.toString);
 end;
 
 procedure TCWRmainFrm.WIDBCDSAfterClose(DataSet: TDataSet);
