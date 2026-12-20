@@ -490,7 +490,7 @@ end;
 
 function TCWRmainFrm.GetGoogleDriveFile(TableFile: string; var id: string): string;
 var
-  q{, AResponse}: string;
+  q: string;
   rq: TJSXMLHttpRequest;
   jso: TJSONObject;
   ja: TJSONArray;
@@ -518,7 +518,7 @@ var
     WEBRESTClient1.App.AuthURL := 'https://accounts.google.com/o/oauth2/v2/auth'
       + '?client_id=' + WebRESTCLient1.App.Key
       + '&include_granted_scopes'
-      + '&scope=https://www.googleapis.com/auth/drive'
+      + '&scope=https://www.googleapis.com/auth/drive.file'
       + '&state=bf'
       + '&response_type=token'
       + '&redirect_uri=' + WEBRESTClient1.App.CallbackURL
@@ -954,7 +954,7 @@ var
 
 begin
   Log('====== SetupEpg called');
-  if (WIDBCDS.RecordCount = 0) or (TotalAvailableDays < 0) then Exit;
+  if not WIDBCDS.Active or (WIDBCDS.RecordCount = 0) or (TotalAvailableDays < 0) then Exit;
   {$IfDef PAS2JS}await{$EndIf}(ShowPlsWait('Preparing Stored Data'));
   if WIDBCDS.Filtered then WIDBCDS.Filtered := False;
   FirstEndTime := TTimeZone.Local.ToUniversalTime(Now);
