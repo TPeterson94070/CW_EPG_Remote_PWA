@@ -156,6 +156,7 @@ type
     Boolean;
     [async] procedure ShowHistoryWDGDetails(ItemNo: Integer);
     procedure SetMainMenuCaption;
+    function PickDriveFile(const Token, TableFile: string): TJSPromise;
   public
     { Public declarations }
   end;
@@ -488,6 +489,42 @@ begin
   if ACol = 3 then AValue := IfThen(AValue > '', FormatDateTime('mm/dd', StrToDateDef(AValue, 0)));
 end;
 
+function TCWRmainFrm.PickDriveFile(const Token, TableFile: string): TJSPromise;
+var
+  LAppKey: string;
+
+begin
+  LAppKey := CLIENT_APP_KEY;
+{$IFDEF PAS2JS}
+  asm
+    return new Promise(function (resolve) {
+      gapi.load('picker', function () {
+        var view = new google.picker.DocsView(google.picker.ViewId.DOCS)
+          .setIncludeFolders(false)
+          .setQuery(TableFile);   // pre-filters to make the file easy to find
+
+        var picker = new google.picker.PickerBuilder()
+          .addView(view)
+          .setOAuthToken(Token)
+//          .setDeveloperKey(pas.CWRmainFrm.GOOGLE_API_KEY)   // Claude suggested this key, but it seems unnecessary
+          .setAppId(LAppKey)                                  // (pas.CWRmainFrm.CLIENT_APP_KEY)
+          .setTitle('Select ' + TableFile)
+          .setCallback(function (data) {
+            var action = data[google.picker.Response.ACTION];
+            if (action === google.picker.Action.PICKED) {
+              resolve(data[google.picker.Response.DOCUMENTS][0][google.picker.Document.ID]);
+            } else if (action === google.picker.Action.CANCEL) {
+              resolve('');
+            }
+          })
+          .build();
+        picker.setVisible(true);
+      });
+    });
+  end;
+{$ENDIF PAS2JS}
+end;
+
 function TCWRmainFrm.GetGoogleDriveFile(TableFile: string; var id: string): string;
 var
   q: string;
@@ -499,21 +536,10 @@ var
   [async]
   function TryLogIn: TJSXMLHttpRequest;
   begin
-//    console.log('AccessToken: ' + WebRESTClient1.AccessToken);
     if WebRESTClient1.AccessToken = '' then ResetPrompt := 'select_account';
-//    if WebRESTClient1.AccessToken > '' then
-//      TAwait.ExecP<TModalResult> (MessageDlgAsync('AccessToken: '+WebRESTClient1.AccessToken
-//        ,mtInformation, [mbOK]));
     Log('Trying login, ResetPrompt: ' + ResetPrompt);
     WebRESTClient1.App.Key := CLIENT_APP_KEY;
-//    if window.location.href.Contains('?') then  // browser has "parameters" that need to be removed
-//    begin
-//      WebRESTClient1.App.CallbackURL := LeftStr(window.location.href, {Pred(}Pos({'?'}'.html',window.location.href)+5);
-//      Log('window.location.href: ' + window.location.href);
-//    end
-//    else
-    WEBRESTClient1.App.CallBackURL := window.location.href
-    ;
+    WEBRESTClient1.App.CallBackURL := window.location.href;
     Log('WEBRESTClient1.App.CallBackURL: ' + WEBRESTClient1.App.CallbackURL);
     WEBRESTClient1.App.AuthURL := 'https://accounts.google.com/o/oauth2/v2/auth'
       + '?client_id=' + WebRESTCLient1.App.Key
@@ -528,12 +554,10 @@ var
       Log('Performing OAuth');
       {$IFDef PAS2JS} await {$ENDIF}(ShowPlsWait('Select Login Credentials', False));
       try
-//        TAwait.ExecP<TModalResult> (MessageDlgAsync('Set to call authenticate', mtInformation, [mbOK]));
         TAwait.ExecP<TJSPromiseResolver> (WebRESTClient1.Authenticate);
         Log('Returned from OAuth Authenticate');
         if WebRESTClient1.PersistTokens.Enabled then WebRESTClient1.WriteTokens;
         Log('PersistTokens.Enabled: ' + WebRESTClient1.PersistTokens.Enabled.ToString);
-//        TAwait.ExecP<TModalResult> (MessageDlgAsync('Returned from authentication', mtInformation, [mbOK]));
       except
         on E:Exception do
         begin
@@ -546,11 +570,9 @@ var
     rq := TAwait.ExecP<TJSXMLHttpRequest> (WebRESTClient1.httprequest('GET','https://www.googleapis.com/drive/v3/about/?fields=kind,user'));
     if rq.Status = 200 then
     begin
-//      console.log('rq.responseText:', rq.responseText);
       jso := TJSONOBJect(TJSONObject.ParseJSONValue(rq.responseText));
       jso := TJSONObject(jso.GetValue('user'));
       TWebLocalStorage.SetValue(EMAILADDR, string(jso.GetJSONValue('emailAddress')));
-//      console.log('jso:',jso);
       SetMainMenuCaption;
       q :='name = ''' + TableFile + ''' and trashed = false';
       rq := TAwait.ExecP<TJSXMLHttpRequest> (WEBRESTClient1.HttpRequest('GET',
@@ -568,15 +590,14 @@ begin
     // Check for error
     if rq.Status <> 200 then // Set up a retry
     begin
-// if rq.Status = 401 then Access token expired, but <>200 is enough for a retry
-      {console.}log('Bad Request Status: ' +  rq.Status.ToString);
+    // if rq.Status = 401 then Access token expired, but <>200 is enough for a retry
+      log('Bad Request Status: ' +  rq.Status.ToString);
       WebRESTClient1.ClearTokens;
-      {console.}log('Retrying login');
+      log('Retrying login');
       rq := TAwait.ExecP<TJSXMLHttpRequest> (TryLogIn);
-      {console.}log('Retry Request Status: ' +  rq.Status.ToString);
+      log('Retry Request Status: ' +  rq.Status.ToString);
       if rq.Status <> 200 then exit('');   // Return null string on failure
     end;
-//    AResponse := rq.responseText;
     console.log(rq.responseText);
 
     jso := TJSONObject(TJSONObject.ParseJSONValue(rq.responseText));
@@ -594,14 +615,28 @@ begin
       end;
       jso.Free;
       ja.Free;
-      {console.}log('File ID: <' + id + '>');
+
+      // Not visible under drive.file -> let the user grant access via the Picker
+      if id = '' then
+      begin
+        Log('"' + TableFile + '" not in drive.file scope, launching Picker');
+        if TAwait.ExecP<TModalResult>(MessageDlgAsync(
+             '"' + TableFile + '" was not found among the files this app can access. ' +
+             'Select it from your Google Drive to grant access?',
+             mtConfirmation, [mbYes, mbNo])) <> mrYes then exit('');
+
+        id := TAwait.ExecP<string>(PickDriveFile(WebRESTClient1.AccessToken, TableFile));
+        if id = '' then exit('');   // user cancelled
+      end;
+
+      log('File ID: <' + id + '>');
       if id = '' then exit('');  // Return null string on no ID
 
       rq := TAwait.ExecP<TJSXMLHttpRequest> (WebRESTClient1.httprequest('GET',
         'https://www.googleapis.com/drive/v3/files/'+id+'?alt=media').catch(
         function(AValue: JSValue): JSValue
         begin
-          {console.}log('error here' + toInteger(AValue).ToString);
+          log('error here' + toInteger(AValue).ToString);
         end));
 
       if Assigned(rq) then Result := rq.responseText;
@@ -1102,7 +1137,7 @@ begin
   {$IfDef PAS2JS}await{$EndIf}(WIDBCDS.EnableControls);
   WebTimer1.Enabled := True;  // Only keep WIDBCDS controls enabled briefly
   EPG.EndUpdate;
-  WIDBCDS.First;
+  if WIDBCDS.Active then WIDBCDS.First;
   pnlWaitPls.Hide;
   pnlFilterSelection.Hide;
   Log('====== SetFilters finished');
