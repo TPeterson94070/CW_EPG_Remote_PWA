@@ -617,16 +617,14 @@ begin
       ja.Free;
 
       // Not visible under drive.file -> let the user grant access via the Picker
-      if id = '' then
+      if (id = '') and (TableFile <> CSV_NEWCAPTURES) then
       begin
         Log('"' + TableFile + '" not in drive.file scope, launching Picker');
         if TAwait.ExecP<TModalResult>(MessageDlgAsync(
-             '"' + TableFile + '" was not found among the files this app can access. ' +
-             'Select it from your Google Drive to grant access?',
-             mtConfirmation, [mbYes, mbNo])) <> mrYes then exit('');
-
-        id := TAwait.ExecP<string>(PickDriveFile(WebRESTClient1.AccessToken, TableFile));
-        if id = '' then exit('');   // user cancelled
+             'I need the file "' + TableFile + '", but cannot currently access it in your Google Drive. ' +
+             'If you select it from the Google Picker (shown next) it will be accessible in future. OK?',
+             mtConfirmation, [mbYes, mbNo])) = mrYes then
+          id := TAwait.ExecP<string>(PickDriveFile(WebRESTClient1.AccessToken, TableFile));
       end;
 
       log('File ID: <' + id + '>');
